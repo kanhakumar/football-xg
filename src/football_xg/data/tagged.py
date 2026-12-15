@@ -34,6 +34,9 @@ def load_csv(path: str | Path, registry: LevelRegistry, default_level: str | Non
     shots = []
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
         for n, row in enumerate(csv.DictReader(f), start=2):
+            shot_id = _opt(row.get("shot_id")) or f"{Path(path).stem}-{n}"
+            if _opt(row.get("match_id")) is None:
+                raise ValueError(f"{path}:{n}: shot {shot_id} has no match_id; every shot needs one")
             try:
                 level = _opt(row.get("level")) or default_level
                 if level is None:
@@ -56,7 +59,7 @@ def load_csv(path: str | Path, registry: LevelRegistry, default_level: str | Non
                                           rating=None if rating is None else float(rating))
                 outcome = _opt(row.get("outcome"))
                 shots.append(Shot(
-                    id=_opt(row.get("shot_id")) or f"{Path(path).stem}-{n}",
+                    id=shot_id,
                     match_id=_opt(row.get("match_id")),
                     level=level,
                     x=float(row["x"]),

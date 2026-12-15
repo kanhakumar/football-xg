@@ -46,6 +46,6 @@ def test_freeze_frame_cone_and_keeper(registry):
 
 
 def test_frame_has_every_feature(registry):
-    df = build_frame([Shot(x=90, y=30, is_goal=True)], registry)
+    df = build_frame([Shot(x=90, y=30, match_id="m1", is_goal=True)], registry)
     assert set(BASE_FEATURES) <= set(df.columns)
     assert df.loc[0, "is_goal"] == 1.0
