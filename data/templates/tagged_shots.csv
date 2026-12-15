@@ -1,0 +1,6 @@
+shot_id,match_id,level,x,y,body_part,situation,assist_type,is_first_time,under_pressure,outcome,player_id,player_rating,tier,keeper_quality,surface,age_years,format,difficulty,shot_technique,keeper_rating,pitch_length_m,pitch_width_m,goal_width_m,goal_height_m
+a-001,sunday-2026-11-02,amateur,93.5,31.0,right_foot,open_play,through_ball,yes,no,goal,p-07,3,grassroots,2,grass,,,,,,,,,
+a-002,sunday-2026-11-02,amateur,84.0,40.0,left_foot,open_play,none,no,yes,saved,p-09,,grassroots,2,grass,,,,,,,,,
+y-001,u11-cup-2026-10-12,youth,96.0,30.0,right_foot,open_play,ground_pass,no,no,goal,y-04,,,3,,11,7v7,,,,,,,
+fc-001,fc-ultimate-0001,fc,95.0,34.0,right_foot,open_play,cutback,yes,no,goal,fc-st-01,88,,,,,,legendary,finesse,84,,,,
+c-001,five-a-side-2026-11-20,amateur,30.0,20.0,right_foot,open_play,none,no,no,off_target,,,recreational,1,artificial,,,,,,40,20,4.88,1.22

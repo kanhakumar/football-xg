@@ -1,0 +1,79 @@
+# Levels of football the model serves.
+#
+# Each level trains on its own data. Below `independent_min_shots` a level cannot support a
+# model of its own, so it is warm-started from `transfer_from` (the pro model) and corrected by
+# a small calibrator fitted on its own shots. `prior.strength` says how many units of evidence
+# the calibrator needs before it moves away from `prior.intercept` (roughly: the shift moves
+# halfway after strength / 0.08 shots). Prior intercepts for levels without data are
+# ASSUMPTIONS (lower keeper and defending quality convert more chances), not fitted values;
+# they are replaced as soon as tagged data exists.
+#
+# Attributes are level-specific inputs. Numeric ones are standardised as (value - center) / scale;
+# categorical ones are one-hot against their baseline. Missing values mean "typical".
+
+pitch_presets:
+  "11v11": { length_m: 105, width_m: 68, goal_width_m: 7.32, goal_height_m: 2.44 }
+  "9v9":   { length_m: 73,  width_m: 46, goal_width_m: 4.88, goal_height_m: 1.83 }
+  "7v7":   { length_m: 55,  width_m: 37, goal_width_m: 3.66, goal_height_m: 1.83 }
+  "5v5":   { length_m: 37,  width_m: 27, goal_width_m: 3.66, goal_height_m: 1.22 }
+
+levels:
+  pro:
+    description: Professional and top-flight football (men's and women's).
+    pitch: "11v11"
+    independent_min_shots: 3000
+    transfer_from: null
+    prior: { intercept: 0.0, strength: 2.0 }
+    penalty: { mean: 0.76, strength: 200 }
+    player: { skill_sd: 0.15, rating_center: 75, rating_coef: 0.0 }
+    attributes: []
+
+  amateur:
+    description: Semi-pro, grassroots, Sunday league and college football.
+    pitch: "11v11"
+    independent_min_shots: 3000
+    transfer_from: pro
+    prior: { intercept: 0.3, strength: 25.0 }
+    penalty: { mean: 0.72, strength: 30 }
+    player: { skill_sd: 0.30, rating_center: 3, rating_coef: 0.15 }
+    attributes:
+      - { name: tier, type: categorical, values: [semi_pro, grassroots, recreational], baseline: grassroots }
+      - { name: keeper_quality, type: numeric, center: 3, scale: 1 }   # 1 (poor) to 5 (excellent)
+      - { name: surface, type: categorical, values: [grass, artificial, indoor], baseline: grass }
+
+  youth:
+    description: Academy, school and junior football, all formats from 5v5 to 11v11.
+    pitch: "11v11"
+    pitch_attribute: format            # the `format` attribute picks a pitch preset
+    independent_min_shots: 3000
+    transfer_from: pro
+    prior: { intercept: 0.35, strength: 25.0 }
+    penalty: { mean: 0.70, strength: 30 }
+    player: { skill_sd: 0.35, rating_center: 3, rating_coef: 0.15 }
+    attributes:
+      - { name: age_years, type: numeric, center: 14, scale: 2 }
+      - { name: format, type: categorical, values: ["11v11", "9v9", "7v7", "5v5"], baseline: "11v11" }
+      - { name: keeper_quality, type: numeric, center: 3, scale: 1 }
+
+  fc:
+    description: EA Sports FC (the video game).
+    pitch: "11v11"
+    independent_min_shots: 3000
+    transfer_from: pro
+    prior: { intercept: 0.4, strength: 25.0 }
+    penalty: { mean: 0.85, strength: 30 }
+    player: { skill_sd: 0.35, rating_center: 75, rating_coef: 0.03 }  # in-game finishing rating
+    attributes:
+      - { name: difficulty, type: categorical, values: [beginner, amateur, semi_pro, professional, world_class, legendary, ultimate], baseline: world_class }
+      - { name: shot_technique, type: categorical, values: [normal, finesse, power, chip, low_driven, trivela], baseline: normal }
+      - { name: keeper_rating, type: numeric, center: 80, scale: 8 }
+
+  synthetic:
+    description: Matches from football-decipher's generator. For pipeline tests, never for the base model.
+    pitch: "11v11"
+    independent_min_shots: 1000000000
+    transfer_from: pro
+    prior: { intercept: 0.0, strength: 2.0 }
+    penalty: { mean: 0.76, strength: 200 }
+    player: { skill_sd: 0.15, rating_center: 75, rating_coef: 0.0 }
+    attributes: []
