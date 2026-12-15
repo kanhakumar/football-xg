@@ -78,6 +78,27 @@ def test_the_template_loads(registry):
     assert shots[-1].pitch.goal_width_m == 4.88
 
 
+def test_tagged_row_without_match_id_is_rejected(tmp_path, registry):
+    import pytest
+
+    f = tmp_path / "t.csv"
+    f.write_text("shot_id,match_id,level,x,y,outcome\nam-17,,amateur,92,30,goal\n", "utf-8")
+    with pytest.raises(ValueError, match="am-17"):
+        tagged.load_csv(f, registry)
+
+
+def test_training_frame_refuses_labelled_shots_without_a_match(registry):
+    import pytest
+
+    from football_xg.features import build_frame
+    from football_xg.shot import Shot
+
+    with pytest.raises(ValueError, match="no match_id"):
+        build_frame([Shot(id="s1", x=90, y=30, is_goal=True)], registry)
+    # Prediction (no outcome) still works without one.
+    assert len(build_frame([Shot(x=90, y=30)], registry)) == 1
+
+
 def test_tagged_csv(tmp_path, registry):
     f = tmp_path / "t.csv"
     f.write_text(

@@ -39,8 +39,9 @@ BASE_FEATURES = [
     "ff_gk_in_cone",
 ]
 
-# Further from goal is never better; a wider goal mouth is never worse.
-MONOTONE = {"distance_m": -1, "angle_rad": 1}
+# Further from goal is never better; a wider goal mouth is never worse. Every geometric feature
+# is constrained: an unconstrained dx or dy would let trees raise xG for a shot further out.
+MONOTONE = {"distance_m": -1, "angle_rad": 1, "dx_m": -1, "abs_dy_m": -1}
 
 
 def _flag(v: bool | None) -> float:
@@ -112,9 +113,16 @@ def shot_features(shot: Shot, registry: LevelRegistry) -> dict[str, float]:
 
 
 def build_frame(shots: list[Shot], registry: LevelRegistry) -> pd.DataFrame:
-    """One row per shot: base features plus bookkeeping columns."""
+    """One row per shot: base features plus bookkeeping columns.
+
+    A labelled shot (training) must name its match: an invented id would be a group of one, and
+    shots from one game could then land in both the training and the test set. Unlabelled shots
+    (prediction) never meet a split, so they get a placeholder.
+    """
     rows = []
     for i, s in enumerate(shots):
+        if not s.match_id and s.is_goal is not None:
+            raise ValueError(f"shot {s.id or i!r} has an outcome but no match_id; training needs one")
         r = shot_features(s, registry)
         r["_idx"] = i
         r["level"] = s.level
